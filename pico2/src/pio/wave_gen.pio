@@ -1,0 +1,28 @@
+; HW Nerve PIO output (duration/level record player)
+;
+; Each record is three 32-bit words pulled from the TX FIFO (fed by DMA):
+;   word 0: pins_levels  (push-pull output latches; open-drain bits are 0)
+;   word 1: pindirs      (per-pin output enable: 1=drive, 0=Hi-Z)
+;   word 2: hold count   (loaded into X; loop count adjusted by software)
+;
+; Open-drain semantics are implemented by keeping the output latch at 0 and
+; toggling the per-pin direction: level 0 -> pindir 1 (drive low),
+; level 1 -> pindir 0 (release / Hi-Z). Push-pull pins keep pindir 1.
+;
+; Timing: the `out pins` instruction updates push-pull levels and the
+; `out pindirs` instruction updates output enables; the state machine then
+; holds for the loop duration before pulling the next record. The fixed
+; instruction overhead between consecutive updates is compensated in
+; software (HN_WAVE_OVERHEAD ticks).
+
+.program wave_gen
+.wrap_target
+    pull block          ; levels word -> OSR
+    out pins, 1         ; patched at runtime to: out pins, width
+    pull block          ; pindirs word -> OSR
+    out pindirs, 1      ; patched at runtime to: out pindirs, width
+    pull block          ; hold count -> OSR
+    mov x, osr          ; X = hold count
+hold:
+    jmp x-- hold
+.wrap

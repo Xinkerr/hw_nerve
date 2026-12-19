@@ -1,0 +1,22 @@
+; HW Nerve PIO input (fixed-rate sampling)
+;
+; The `in pins, 1` instruction count is patched at runtime to `width`
+; (1..32) to capture a contiguous pin window. ISR is zeroed by PUSH after
+; each sample is pushed to the RX FIFO, so every FIFO word carries the
+; sample in its low `width` bits.
+;
+; Fast variant: 2 cycles per sample (max 75 MS/s @ 150 MHz system clock).
+; Slow variant: 3 cycles per sample (min ~763 S/s with 16.8 divisor).
+
+.program sample_capture_fast
+.wrap_target
+    in pins, 1          ; patched at runtime to: in pins, width
+    push block
+.wrap
+
+.program sample_capture_slow
+.wrap_target
+    in pins, 1          ; patched at runtime to: in pins, width
+    nop
+    push block
+.wrap
