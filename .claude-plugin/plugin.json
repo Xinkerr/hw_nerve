@@ -1,0 +1,19 @@
+{
+  "name": "hw-nerve",
+  "version": "0.1.0",
+  "description": "HW Nerve hardware probe debugging skill: scan, capture, decode UART/SPI/I2C/1-Wire, drive GPIO/PIO waveforms, UART CDC, ADC voltage, and run plan.yaml with JSON verdicts.",
+  "author": {
+    "name": "Xinkerr"
+  },
+  "keywords": [
+    "hardware",
+    "debugging",
+    "pico",
+    "usb-probe",
+    "uart",
+    "spi",
+    "i2c",
+    "onewire",
+    "adc"
+  ]
+}

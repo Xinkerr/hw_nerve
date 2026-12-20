@@ -1,0 +1,25 @@
+{
+  "name": "custom-probe",
+  "gpio_count": 32,
+  "adc_pins": [26, 27, 28],
+  "pio_pins": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 22],
+  "uart_defaults": {
+    "0": {"tx": 18, "rx": 19},
+    "1": {"tx": 20, "rx": 21}
+  },
+  "drive": {
+    "max_level_ms": 10000,
+    "max_play_ms": 5000,
+    "max_records": 100000
+  },
+  "capture": {
+    "default_in_mode": "hiz",
+    "trigger_timeout_margin_ms": 2000,
+    "min_timeout_ms": 2500
+  },
+  "defaults": {
+    "uart_capture_rate_factor": 20,
+    "uart_capture_rate_min": 1000000,
+    "uart_capture_rate_max": 10000000
+  }
+}

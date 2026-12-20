@@ -1,0 +1,51 @@
+# HW Nerve 测试计划示例
+# 运行(Claude Code 加载 Skill 后): python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" run "${CLAUDE_SKILL_DIR}/templates/plan.yaml"
+# 或手动在仓库根目录运行: python skills/hw-nerve-pico2/scripts/hw_nerve_cli.py run skills/hw-nerve-pico2/templates/plan.yaml
+# 判定: verdict=pass 且 checks 全部 pass; 退出码 0/1/2
+
+name: uart-boot-check
+
+# 可选: 校验连接的板型 / 固件版本 / 板 ID
+target:
+  board: pico2          # 或 board_id: 1；也可加 fw_version: "1.0.0"
+
+# 信号别名: 后续 pins / trigger.pin / decode.pin / expect[].pin 都可引用
+signals:
+  - {name: target_tx, pin: GP19}   # 目标板 TX -> 探针 GP19 (UART0_RX)
+  - {name: btn, pin: GP6}
+
+capture:
+  pins: [target_tx]
+  rate_hz: 10M
+  window_ms: 10
+  trigger:
+    type: falling          # none / rising / falling / either
+    pin: target_tx
+    pretrigger_us: 300
+
+decode:
+  protocol: uart           # uart / spi / i2c / onewire
+  pin: target_tx
+  baud: 115200
+  data_bits: 8
+  parity: none
+  stop_bits: 1
+
+expect:
+  - {type: no_overflow}
+  - {type: trigger_seen}
+  - {type: decoded_clean}
+  - {type: decoded_contains, text: "boot ok"}
+  - {type: decoded_regex, pattern: "boot\\s+ok"}
+  - {type: pin_level, pin: target_tx, level: high, at: end}
+  - {type: pin_edges, pin: target_tx, min: 1}
+  # 例: 检查低电平脉冲宽度 (按键/复位等)
+  # - {type: pin_pulse, pin: btn, level: low, min_ms: 100, max_ms: 150}
+  # 例: 电压检查
+  # - {type: voltage_between, ch: 0, min_v: 3.0, max_v: 3.6}
+
+# 可选: 产物保存路径（相对 plan 文件目录）
+# artifacts:
+#   nrv: captures/boot.nrv
+#   vcd: captures/boot.vcd
+#   csv: captures/boot.csv
