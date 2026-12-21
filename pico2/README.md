@@ -24,6 +24,7 @@
 - **ADC**：3 路（GP26–28），12 位
 - **GPIO**：电平读写、7 种电气模式、输出武装安全门
 - **AI 接入**：主机侧 Python 库 / CLI / Skill，协议解码在 PC 完成
+  - Skill + 内置 CLI：[../skills/hw-nerve-pico2/](../skills/hw-nerve-pico2/SKILL.md)（`scan / capture / decode / drive / uart / voltage / run plan.yaml`，输出 JSON + verdict）
 
 ## 硬件
 
@@ -83,4 +84,5 @@ python tools/test_uart_capture.py   # UART TX -> PIO 采样解码（需要 pyser
 src/          固件（board / core / engine / pio / transport）
 tools/        主机侧 Python 客户端、烧录脚本、测试
 docs/         协议规范与架构文档
+../skills/hw-nerve-pico2/  AI 接入 Skill 与内置 CLI（离线测试：python skills/hw-nerve-pico2/tests/test_cli.py）
 ```

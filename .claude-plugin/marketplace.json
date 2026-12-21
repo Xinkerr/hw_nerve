@@ -1,0 +1,14 @@
+{
+  "name": "hw-nerve",
+  "owner": {
+    "name": "Xinkerr"
+  },
+  "plugins": [
+    {
+      "name": "hw-nerve",
+      "source": "./",
+      "description": "HW Nerve hardware probe debugging skill: capture/decode/drive/UART/ADC with JSON verdicts.",
+      "version": "0.1.0"
+    }
+  ]
+}
