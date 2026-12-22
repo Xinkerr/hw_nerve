@@ -1,5 +1,7 @@
 # HW Nerve 协议速查（0x11 / v1.1）
 
+中文 | [English](protocol.en.md)
+
 完整规范见仓库 `pico2/docs/spec.md`。本文只列 CLI 用到的要点。
 
 ## 传输

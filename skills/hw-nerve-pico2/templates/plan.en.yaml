@@ -1,0 +1,59 @@
+# HW Nerve test-plan example
+# Chinese: templates/plan.yaml
+# Run: python "<skill_dir>/scripts/hw_nerve_cli.py" run "<skill_dir>/templates/plan.en.yaml"
+# Or run manually from the repo root: python skills/hw-nerve-pico2/scripts/hw_nerve_cli.py run skills/hw-nerve-pico2/templates/plan.en.yaml
+# Verdict: verdict=pass and every check passes; exit codes 0/1/2
+# Agent note: before run, follow SKILL.en.md and ask whether to reset; if the user agrees, pull the user-specified RST pin low for 100 ms.
+# If the DUT prints on UART, run uart monitor in the background first; during analysis, compare this round's log file with verdict/checks.
+# Each round: if reset, immediately uart monitor-clear after reset; if this round does not reset, still clear at the start. If run captures GP19, uart monitor-stop first and release GP18/GP19.
+# When CDC logs are normal, do not run this plan to capture GP18/GP19. This plan is only for investigating GP18/GP19 after CDC logs are abnormal.
+# Do not use this plan for a short observe-UART capture; the observe pin follows the actual wiring, default GP2, and is not skipped by the "CDC logs normal" rule.
+# Ask the user for the baud rate every time. baud: 115200 below is only this example value.
+
+name: uart-boot-check
+
+# Optional: check the connected board / firmware version / board ID
+target:
+  board: pico2          # or board_id: 1; fw_version: "1.0.0" can also be added
+
+# Signal aliases: later pins / trigger.pin / decode.pin / expect[].pin can all reference them
+signals:
+  - {name: target_tx, pin: GP19}   # Capture GP19 only when CDC logs are abnormal; do not run this plan when logs are normal
+  - {name: btn, pin: GP6}
+  # RST pin is specified by the user; do not hard-code it. Example: rst -> user-confirmed GPn
+
+capture:
+  pins: [target_tx]
+  rate_hz: 10M
+  window_ms: 10
+  trigger:
+    type: falling          # none / rising / falling / either
+    pin: target_tx
+    pretrigger_us: 300
+
+decode:
+  protocol: uart           # uart / spi / i2c / onewire
+  pin: target_tx
+  baud: 115200
+  data_bits: 8
+  parity: none
+  stop_bits: 1
+
+expect:
+  - {type: no_overflow}
+  - {type: trigger_seen}
+  - {type: decoded_clean}
+  - {type: decoded_contains, text: "boot ok"}
+  - {type: decoded_regex, pattern: "boot\\s+ok"}
+  - {type: pin_level, pin: target_tx, level: high, at: end}
+  - {type: pin_edges, pin: target_tx, min: 1}
+  # Example: check low-pulse width (button/reset, etc.)
+  # - {type: pin_pulse, pin: btn, level: low, min_ms: 100, max_ms: 150}
+  # Example: voltage check
+  # - {type: voltage_between, ch: 0, min_v: 3.0, max_v: 3.6}
+
+# Optional: artifact save paths (relative to the plan file directory)
+# artifacts:
+#   nrv: captures/boot.nrv
+#   vcd: captures/boot.vcd
+#   csv: captures/boot.csv

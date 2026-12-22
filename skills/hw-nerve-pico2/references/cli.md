@@ -1,5 +1,7 @@
 # HW Nerve CLI 参考
 
+中文 | [English](cli.en.md)
+
 入口：`python "<skill_dir>/scripts/hw_nerve_cli.py" [全局选项] <command> [options]`。`<skill_dir>` 是当前这份 Skill 的 `SKILL.md` 所在目录的绝对路径；Claude Code、Cursor、Codex 都要先替换再执行。手动在仓库中运行时可用 `skills/hw-nerve-pico2/scripts/hw_nerve_cli.py`。
 
 ## 全局约定

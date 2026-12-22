@@ -6,6 +6,8 @@ allowed-tools: Bash(python *hw_nerve_cli.py *)
 
 # HW Nerve — 硬件神经末梢调试 Skill
 
+中文 | [English](SKILL.en.md)
+
 HW Nerve 是一块由 PC / AI Agent 驱动的 USB 探针：**看**（数字采样 + PC 端协议解码）、**动**（GPIO / PIO 波形输出）、**测**（ADC 电压）、**通**（2 路 UART 透传）。
 
 本 Skill 自带一个自包含的 Python CLI（`scripts/hw_nerve_cli.py`；Windows 下零第三方依赖，Linux/macOS 的 USB 传输需要 `pyusb`，`uart send/read/monitor` 需要 `pyserial`）。**Agent 只通过 Bash 调用这个 CLI，不直接解析原始采样数据。** 串口日志文件可以由 Agent 按文本读取。
@@ -215,7 +217,7 @@ expect:
 
 ## 常见排查
 
-- `scan` 返回 `ENODEV`：确认固件正在运行（`pico2/README.md`）、USB 已连接；需要烧录时用 `pico2/tools/flash.py`。
+- `scan` 返回 `ENODEV`：确认固件正在运行（`pico2/README.zh.md`）、USB 已连接；需要烧录时用 `pico2/tools/flash.py`。
 - `SET_PIN` 返回 `EBUSY`：引脚被别的功能占用；先 `drive release --pin GPx` 或等待会话结束/复位设备。
 - `GPIO_WRITE`/输出返回 `EPERM`：未武装；CLI 的 `drive` 命令会自动 `OUT_ARM` 并在结束后解除。
 - 触发采集返回 `ETIMEDOUT`：目标信号没有出现指定边沿；确认接线/触发极性，或把 `--trigger none` 并直接抓固定窗口看电平。
