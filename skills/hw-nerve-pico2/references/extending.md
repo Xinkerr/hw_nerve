@@ -38,7 +38,7 @@ def _exp_my_check(spec, name, ctx):
 不需要改代码：复制 `templates/profile.json`，修改 `adc_pins` / `uart_defaults` / `gpio_count` / 安全上限等，然后用：
 
 ```bash
-python scripts/hw_nerve_cli.py --config my_profile.json scan
+python "<skill_dir>/scripts/hw_nerve_cli.py" --config my_profile.json scan
 # 或
 set HW_NERVE_PROFILE=my_profile.json     # PowerShell: $env:HW_NERVE_PROFILE="my_profile.json"
 ```

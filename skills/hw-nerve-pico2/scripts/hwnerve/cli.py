@@ -26,6 +26,10 @@ from .protocol import (
     parse_mode, parse_pin, parse_pins, parse_rate, pin_name,
 )
 from .result import CliError, check, emit, error_result, exit_code, make_result
+from .uart_monitor import (
+    cmd_monitor_clear, cmd_monitor_status, cmd_monitor_stop, reject_read_if_monitoring,
+    inspect_monitor, require_idle_or_raise, run_monitor, send_via_monitor,
+)
 from .wiring import plan_wiring
 from .yaml_lite import YamlError, load_file as load_yaml_file
 
@@ -205,6 +209,26 @@ def build_parser() -> argparse.ArgumentParser:
     ur.add_argument("--timeout-ms", type=int, default=1000, help="总读取超时")
     ur.add_argument("--idle-ms", type=int, default=100, help="空闲多少毫秒后提前结束（0=只在总超时结束）")
     ur.add_argument("--max-bytes", type=int, default=4096)
+
+    um = usub.add_parser("monitor", help="后台持续读取 CDC，并把数据追加到日志文件")
+    um.add_argument("--port", type=int, required=True, choices=[0, 1], help="UART 端口 0/1")
+    um.add_argument("--baud", required=True, type=parse_rate, help="波特率，如 115200")
+    um.add_argument("--data-bits", type=int, default=8, choices=[5, 6, 7, 8])
+    um.add_argument("--parity", choices=["none", "even", "odd"], default="none")
+    um.add_argument("--stop-bits", type=int, default=1, choices=[1, 2])
+    um.add_argument("--tx-pin", help="覆盖默认 TX 引脚 (UART0=GP18, UART1=GP20)")
+    um.add_argument("--rx-pin", help="覆盖默认 RX 引脚 (UART0=GP19, UART1=GP21)")
+    um.add_argument("--com", help="覆盖自动发现的 CDC 串口（如 COM12 或 /dev/ttyACM0）")
+    um.add_argument("--out", help="日志文件路径（默认当前目录 uart<port>.log）")
+
+    umc = usub.add_parser("monitor-clear", help="清空正在监测的 UART 日志文件")
+    umc.add_argument("--port", type=int, required=True, choices=[0, 1], help="UART 端口 0/1")
+
+    ums = usub.add_parser("monitor-status", help="查询 UART 监测是否在运行")
+    ums.add_argument("--port", type=int, required=True, choices=[0, 1], help="UART 端口 0/1")
+
+    umx = usub.add_parser("monitor-stop", help="停止 UART 监测并释放引脚")
+    umx.add_argument("--port", type=int, required=True, choices=[0, 1], help="UART 端口 0/1")
 
     uc = usub.add_parser("capture", help="用 PIO 采样 UART TX 波形并在 PC 解码")
     uc.add_argument("--pin", required=True, help="被采样的 UART TX 引脚，如 GP19")
@@ -758,7 +782,43 @@ def _uart_link(args, serial_timeout: float):
                 sess.disable_uart(args.port, pins)
 
 
+def _check_monitor_send_args(args, status: dict) -> None:
+    """Reject uart send parameters that differ from the running monitor."""
+    mismatches = {}
+    if int(args.baud) != int(status.get("baud") or 0):
+        mismatches["baud"] = {"requested": int(args.baud), "monitor": status.get("baud")}
+    if int(args.data_bits) != int(status.get("data_bits") or 0):
+        mismatches["data_bits"] = {"requested": int(args.data_bits),
+                                   "monitor": status.get("data_bits")}
+    if str(args.parity) != str(status.get("parity") or ""):
+        mismatches["parity"] = {"requested": args.parity, "monitor": status.get("parity")}
+    if int(args.stop_bits) != int(status.get("stop_bits") or 0):
+        mismatches["stop_bits"] = {"requested": int(args.stop_bits),
+                                   "monitor": status.get("stop_bits")}
+    if args.tx_pin:
+        tx_pin = _parse_pin_or_raise(args.tx_pin)
+        if tx_pin != int(status.get("tx_pin") or -1):
+            mismatches["tx_pin"] = {"requested": tx_pin, "monitor": status.get("tx_pin")}
+    if args.rx_pin:
+        rx_pin = _parse_pin_or_raise(args.rx_pin)
+        if rx_pin != int(status.get("rx_pin") or -1):
+            mismatches["rx_pin"] = {"requested": rx_pin, "monitor": status.get("rx_pin")}
+    if mismatches:
+        raise CliError("EINVAL",
+                       "uart send parameters do not match the running monitor",
+                       {"port": args.port, "mismatches": mismatches})
+
+
 def cmd_uart(args) -> dict:
+    if args.uart_cmd == "monitor":
+        return run_monitor(args)
+    if args.uart_cmd == "monitor-clear":
+        return cmd_monitor_clear(args.port)
+    if args.uart_cmd == "monitor-status":
+        return cmd_monitor_status(args.port)
+    if args.uart_cmd == "monitor-stop":
+        return cmd_monitor_stop(args.port, profile=getattr(args, "profile", None))
+
     if args.uart_cmd == "send":
         if args.hex is not None:
             h = "".join(args.hex.split())
@@ -774,6 +834,12 @@ def cmd_uart(args) -> dict:
         payload += nl
         if args.timeout_ms <= 0:
             raise CliError("EINVAL", "--timeout-ms must be > 0")
+        mon = inspect_monitor(args.port)
+        if mon["running"]:
+            _check_monitor_send_args(args, mon["status"] or {})
+            return send_via_monitor(args.port, payload, args.timeout_ms)
+        if mon["stale"]:
+            require_idle_or_raise(args.port)
         with _uart_link(args, args.timeout_ms / 1000.0) as (cfg, com, ser):
             try:
                 written = ser.write(payload)
@@ -795,6 +861,7 @@ def cmd_uart(args) -> dict:
             raise CliError("EINVAL", "--timeout-ms must be > 0")
         if args.max_bytes <= 0:
             raise CliError("EINVAL", "--max-bytes must be > 0")
+        reject_read_if_monitoring(args.port)
         buf = bytearray()
         with _uart_link(args, 0.02) as (cfg, com, ser):
             deadline = time.monotonic() + args.timeout_ms / 1000.0
@@ -853,7 +920,9 @@ def cmd_uart(args) -> dict:
         data = {"device": device_info, "capture": cap.summary(), "decode_spec": spec}
         return make_result("uart", data=data, decoded=decoded, artifacts=artifacts)
 
-    raise CliError("EINVAL", "uart requires a subcommand: send / read / capture")
+    raise CliError("EINVAL",
+                   "uart requires a subcommand: send / read / capture / monitor / "
+                   "monitor-clear / monitor-status / monitor-stop")
 
 
 def cmd_voltage(args) -> dict:

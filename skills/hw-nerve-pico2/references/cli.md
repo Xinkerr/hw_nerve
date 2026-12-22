@@ -1,6 +1,6 @@
 # HW Nerve CLI 参考
 
-入口：`python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" [全局选项] <command> [options]`（`${CLAUDE_SKILL_DIR}` 由 Claude Code 加载 Skill 时替换为 Skill 绝对路径；手动运行时用仓库路径 `skills/hw-nerve-pico2/scripts/hw_nerve_cli.py`）。
+入口：`python "<skill_dir>/scripts/hw_nerve_cli.py" [全局选项] <command> [options]`。`<skill_dir>` 是当前这份 Skill 的 `SKILL.md` 所在目录的绝对路径；Claude Code、Cursor、Codex 都要先替换再执行。手动在仓库中运行时可用 `skills/hw-nerve-pico2/scripts/hw_nerve_cli.py`。
 
 ## 全局约定
 
@@ -46,7 +46,7 @@
 发现设备并握手（`HELLO` + `GET_BOARD` + `GET_STATUS`），列出 CDC 串口。
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" scan
+python "<skill_dir>/scripts/hw_nerve_cli.py" scan
 ```
 
 `data`：`{found, interface, device:{proto_ver, max_payload, board_id, board, fw_version, fw_version_str, status:{flags, armed, capturing, playing, free_pio_sm, cap_buffer_used}}, uart_ports:[...]}`。
@@ -56,7 +56,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" scan
 读取 `GET_STATUS`、`GET_COUNTERS`、`GET_PIN_STATE`。
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" status
+python "<skill_dir>/scripts/hw_nerve_cli.py" status
 ```
 
 `data`：`{device, status, counters:{crc_errors, resyncs, samples_dropped, usb_overflows, last_error, last_error_name}, pins:{levels, claimed_mask, levels_by_pin, claimed_pins}, uart_ports}`。
@@ -66,11 +66,11 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" status
 调试前接线引导：生成 DUT ↔ Pico 2 的引脚分配与逐条接线步骤（不访问设备，纯规划）：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" wire --protocol i2c
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" wire --protocol spi --omit MISO,CS
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" wire --protocol uart --mode bridge --port 0
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" wire --protocol custom --signal CLK:in --signal DATA:in
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" wire --protocol i2c --pin-map "SCL=GP4,SDA=GP5"
+python "<skill_dir>/scripts/hw_nerve_cli.py" wire --protocol i2c
+python "<skill_dir>/scripts/hw_nerve_cli.py" wire --protocol spi --omit MISO,CS
+python "<skill_dir>/scripts/hw_nerve_cli.py" wire --protocol uart --mode bridge --port 0
+python "<skill_dir>/scripts/hw_nerve_cli.py" wire --protocol custom --signal CLK:in --signal DATA:in
+python "<skill_dir>/scripts/hw_nerve_cli.py" wire --protocol i2c --pin-map "SCL=GP4,SDA=GP5"
 ```
 
 | 参数 | 说明 |
@@ -87,15 +87,25 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" wire --protocol i2c --pin-m
 
 AI 行为要求：把 `steps` 一次一条发给用户，等用户确认每步连接后再继续；接完按 `verify.command` 自检。详见 [wiring.md](wiring.md)。
 
+正式测试前的 Agent 约定（命令本身不变）：
+
+1. 接线时确认 DUT 是否有 reset、是否有串口打印。RST 脚由用户指定，`wire` 必须带用户确认的 `--pin-map`；日志走 UART0 CDC（GP18/GP19）；波特率每次询问。
+2. 每一轮正式测试开始前询问是否复位。同意后执行 `drive level --pin <RST> --level low --hold-ms 100`。`scan` / `status` / 接线自检 / `uart monitor*` / 复位脉冲本身不触发复位。
+3. 有串口打印时，先在后台运行 `uart monitor`，日志写入 `uart0.log` 或 `uart1.log`。每轮若复位，复位后立刻 `uart monitor-clear`；不复位也要在本轮开始时清空。监测期间读日志文件，不要对该端口 `uart read`。`uart send` 在监测运行时由监测进程代发。`uart monitor` 启动后只占 CDC，可与一个 Vendor 命令并行。
+4. 分析时把本轮日志文件与 `verdict` / `checks[]` / 波形解码结果对照。`run` 不会自动复位，也不会自动收日志。复位到清空之间的少量启动字节会被清掉。
+5. 无论哪路 UART，收发数据正常就不再为查时序/电平抓波形。正常指 CLI 成功，且内容符合本次预期。CDC 口监测日志和 `uart send` 正常时不采对应脚；旁听口仍先短抓解码，正常后不再加长细抓。只有 CLI 失败、无数据、乱码、缺启动日志、应答不符或明显丢字节时才抓波形。抓 CDC 对应脚前先 `uart monitor-stop`。
+
 ## `capture`
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" capture --pins GP19 --rate 10M --window-ms 10 \
+python "<skill_dir>/scripts/hw_nerve_cli.py" capture --pins GP19 --rate 10M --window-ms 10 \
   [--trigger falling] [--trigger-pin GP19] [--pretrigger-us 300] \
   [--timeout-ms 3000] [--in-mode hiz|up|down] [--keep-pins] \
   [--save cap.nrv] [--vcd cap.vcd] [--csv cap.csv] \
   [--protocol uart --baud 115200 [--data-bits 8] [--parity none] [--stop-bits 1] [--pin GP19]]
 ```
+
+Agent 约定：上面 GP19 只是语法示例。CDC UART 在 `uart send/read` 正常时不要 `capture` 对应脚；仅异常时才采。旁听 UART 仍先短抓解码。
 
 | 参数 | 说明 |
 |---|---|
@@ -122,7 +132,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" capture --pins GP19 --rate 
 对 `.nrv` 做波形级分析，给 AI 提供定位时序/电平异常的直接证据（无需解析原始样本）：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" analyze cap.nrv \
+python "<skill_dir>/scripts/hw_nerve_cli.py" analyze cap.nrv \
   [--pins GP2,GP3] [--window-ms FROM TO | --window-us FROM TO] \
   [--glitch-us 0.5] [--edges] [--max-edges 200]
 ```
@@ -163,7 +173,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" analyze cap.nrv \
 多引脚紧凑边沿流 / RLE 编码（数字采样的无损表示，体积只随跳变数增长，通常比原始采样小数百倍）：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" edges cap.nrv \
+python "<skill_dir>/scripts/hw_nerve_cli.py" edges cap.nrv \
   [--pins GP2,GP3] [--mode events|rle] \
   [--window-ms FROM TO | --window-us FROM TO] [--max-edges 2000]
 ```
@@ -217,7 +227,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" edges cap.nrv \
 离线解码 `.nrv`：
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" decode cap.nrv --protocol uart --baud 115200 \
+python "<skill_dir>/scripts/hw_nerve_cli.py" decode cap.nrv --protocol uart --baud 115200 \
   [--pin GP19] [--context-edges 4] [--vcd out.vcd] [--csv out.csv] [--out decoded.json]
 ```
 
@@ -243,19 +253,19 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" decode cap.nrv --protocol u
 
 ```bash
 # 单点电平：GP6 拉低 120ms 后自动释放（并 disarm）
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" drive level --pin GP6 --level low --hold-ms 120 \
+python "<skill_dir>/scripts/hw_nerve_cli.py" drive level --pin GP6 --level low --hold-ms 120 \
   [--mode strong|weak|od] [--stay] [--max-ms 10000]
 
 # 任意输出波形（PIO + DMA 记录序列）
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" drive play --pins GP6 --pattern "0@120ms,1@10ms,0@10ms" \
+python "<skill_dir>/scripts/hw_nerve_cli.py" drive play --pins GP6 --pattern "0@120ms,1@10ms,0@10ms" \
   [--mode strong|weak|od] [--stay] [--max-ms 5000] [--timeout-ms 3000]
 
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" drive play --pins GP6,GP7 \
+python "<skill_dir>/scripts/hw_nerve_cli.py" drive play --pins GP6,GP7 \
   --records '[{"levels":{"GP6":1,"GP7":0},"duration":"5ms"},{"levels":{"GP6":0,"GP7":1},"duration_ms":2}]'
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" drive play --pins GP6,GP7 --records @pattern.json
+python "<skill_dir>/scripts/hw_nerve_cli.py" drive play --pins GP6,GP7 --records @pattern.json
 
 # 停止输出、解除武装、释放引脚
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" drive release [--pin GP6]
+python "<skill_dir>/scripts/hw_nerve_cli.py" drive release [--pin GP6]
 ```
 
 - 模式：`strong`=强推挽 12mA（默认）、`weak`=弱推挽 2mA、`od`=开漏（写 1=释放，写 0=拉低，无内部上拉）。
@@ -270,30 +280,43 @@ UART0 默认引脚 GP18(TX)/GP19(RX)，UART1 默认 GP20(TX)/GP21(RX)；可用 `
 
 ```bash
 # 透传发送
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" uart send --port 0 --baud 115200 \
+python "<skill_dir>/scripts/hw_nerve_cli.py" uart send --port 0 --baud 115200 \
   (--data "AT" [--newline crlf|lf|cr|none] | --hex "41 54") [--keep] [--timeout-ms 1000]
 
 # 透传读取（直到总超时或空闲超时或达到 --max-bytes）
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" uart read --port 0 --baud 115200 \
+# 监测运行时不要用本命令，改读日志文件
+python "<skill_dir>/scripts/hw_nerve_cli.py" uart read --port 0 --baud 115200 \
   [--timeout-ms 1000] [--idle-ms 100] [--max-bytes 4096] [--keep]
 
+# 持续监测：前台常驻，Agent 应放到后台运行
+python "<skill_dir>/scripts/hw_nerve_cli.py" uart monitor --port 0 --baud 115200 \
+  [--out uart0.log] [--tx-pin GP18] [--rx-pin GP19] [--com /dev/ttyACM0]
+python "<skill_dir>/scripts/hw_nerve_cli.py" uart monitor-status --port 0
+python "<skill_dir>/scripts/hw_nerve_cli.py" uart monitor-clear --port 0
+python "<skill_dir>/scripts/hw_nerve_cli.py" uart monitor-stop --port 0
+
 # PIO 采样 UART TX 线并解码（单条命令完成抓取+解码）
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" uart capture --pin GP19 --baud 115200 \
+# CDC 收发正常时不要用本命令再抓波形；旁听口短抓或 CDC 异常排查时才用
+python "<skill_dir>/scripts/hw_nerve_cli.py" uart capture --pin GP19 --baud 115200 \
   [--rate 10M] [--pre-ms 0.3] [--window-ms 10] [--trigger falling|none|rising|either] \
   [--data-bits 8] [--parity none] [--stop-bits 1] \
   [--save cap.nrv] [--vcd cap.vcd] [--csv cap.csv] [--timeout-ms 3000]
 ```
 
-- 通用参数：`--data-bits 5..8`、`--parity none|even|odd`、`--stop-bits 1|2`、`--tx-pin`、`--rx-pin`、`--com`（手动指定 CDC 串口，跳过自动发现）、`--keep`。
-- `uart send` 的 `data` 包含 `port, com, uart:{port,tx_pin,rx_pin,actual_baud,baud,data_bits,parity,stop_bits}, bytes_sent, hex, text, kept`，并带 `write_complete` check。
-- `uart read` 的 `data` 包含 `port, com, uart, bytes_received, bytes:[int], hex, text, kept, truncated`。
+- `uart send/read` 通用参数：`--data-bits 5..8`、`--parity none|even|odd`、`--stop-bits 1|2`、`--tx-pin`、`--rx-pin`、`--com`（手动指定 CDC 串口，跳过自动发现）、`--keep`。
+- `uart send` 的 `data` 包含 `port, com, uart:{port,tx_pin,rx_pin,actual_baud,baud,data_bits,parity,stop_bits}, bytes_sent, hex, text, kept`，并带 `write_complete` check。监测运行时额外给出 `via_monitor` 和 `log_path`，并沿用监测启动时的波特率和帧格式；本次 `--baud` / `--data-bits` / `--parity` / `--stop-bits` / `--tx-pin` / `--rx-pin` 若与监测状态不一致，返回 `EINVAL`。
+- `uart read` 的 `data` 包含 `port, com, uart, bytes_received, bytes:[int], hex, text, kept, truncated`。对应端口监测运行时返回 `EBUSY`。
+- `uart monitor` 启动后配置 UART、打开 CDC、释放 Vendor，把收到的原始字节追加到日志文件并立即 flush。默认日志为当前目录 `uart0.log` / `uart1.log`，状态文件为 `uart0.monitor.json` / `uart1.monitor.json`。成功启动后直到停止才输出 JSON。同一端口重复启动或发现残留状态返回 `EBUSY`。
+- `uart monitor-status` 的 `data` 包含 `running`、`stale`、`log_path`、`log_size`。
+- `uart monitor-clear` 清空日志文件，并丢掉当时尚未写入的 CDC 数据。
+- `uart monitor-stop` 停止监测并释放 UART 脚；若上次异常退出留下残留状态，也会尝试清理。
 - `uart capture` 的 `decoded` 为 UART 解码结果；`rate` 缺省 `max(1M, min(10M, 20×baud))`（实际采样率以设备回填为准）。
 - 依赖 `pyserial`（找不到/未安装返回 `EUNSUPPORTED` / `ENODEV`）。
 
 ## `voltage`
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" voltage --ch 0 [--samples 8] [--interval-us 100] \
+python "<skill_dir>/scripts/hw_nerve_cli.py" voltage --ch 0 [--samples 8] [--interval-us 100] \
   [--min-v 3.0] [--max-v 3.6] [--keep]
 ```
 
@@ -305,7 +328,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" voltage --ch 0 [--samples 8
 ## `run`
 
 ```bash
-python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" run plan.yaml [--save out.nrv] [--vcd out.vcd] [--csv out.csv]
+python "<skill_dir>/scripts/hw_nerve_cli.py" run plan.yaml [--save out.nrv] [--vcd out.vcd] [--csv out.csv]
 ```
 
 计划支持 `.yaml`（内置 YAML 子集解析，无需 PyYAML）或 `.json`。

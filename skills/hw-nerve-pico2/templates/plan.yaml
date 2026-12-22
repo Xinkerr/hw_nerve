@@ -1,7 +1,13 @@
 # HW Nerve 测试计划示例
-# 运行(Claude Code 加载 Skill 后): python "${CLAUDE_SKILL_DIR}/scripts/hw_nerve_cli.py" run "${CLAUDE_SKILL_DIR}/templates/plan.yaml"
+# 运行: python "<skill_dir>/scripts/hw_nerve_cli.py" run "<skill_dir>/templates/plan.yaml"
 # 或手动在仓库根目录运行: python skills/hw-nerve-pico2/scripts/hw_nerve_cli.py run skills/hw-nerve-pico2/templates/plan.yaml
 # 判定: verdict=pass 且 checks 全部 pass; 退出码 0/1/2
+# Agent 注意: run 之前先按 SKILL.md 询问是否复位；同意后对用户指定的 RST 脚拉低 100ms。
+# 若 DUT 有串口打印，先在后台运行 uart monitor，分析时对照本轮日志文件与 verdict/checks。
+# 每轮若复位，复位后立刻 uart monitor-clear；本轮不复位也要在开始时清空。run 若采集 GP19，必须先 uart monitor-stop 并释放 GP18/GP19。
+# CDC 日志正常时不要运行本计划去采 GP18/GP19。本计划只用于 CDC 日志异常后排查 GP18/GP19。
+# 旁听 UART 短抓不要用本计划；旁听脚以实际接线为准，默认 GP2，且不受“CDC 日志正常”跳过条件影响。
+# 波特率每次询问用户。下面 baud: 115200 只是本示例值。
 
 name: uart-boot-check
 
@@ -11,8 +17,9 @@ target:
 
 # 信号别名: 后续 pins / trigger.pin / decode.pin / expect[].pin 都可引用
 signals:
-  - {name: target_tx, pin: GP19}   # 目标板 TX -> 探针 GP19 (UART0_RX)
+  - {name: target_tx, pin: GP19}   # 仅 CDC 日志异常时采集 GP19；日志正常则不要运行本计划
   - {name: btn, pin: GP6}
+  # RST 脚由用户指定，不要写死。示例: rst -> 用户确认的 GPn
 
 capture:
   pins: [target_tx]

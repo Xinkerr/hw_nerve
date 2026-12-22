@@ -803,5 +803,100 @@ class TestGenericity(unittest.TestCase):
                     sys.modules[k] = v
 
 
+class TestUartMonitorOffline(unittest.TestCase):
+    def _run(self, argv):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = main(argv)
+        return code, json.loads(buf.getvalue())
+
+    def test_default_paths(self):
+        from hwnerve.uart_monitor import default_log_path, default_status_path
+        self.assertEqual(default_log_path(0), "uart0.log")
+        self.assertEqual(default_log_path(1), "uart1.log")
+        self.assertTrue(default_status_path(0).endswith("uart0.monitor.json"))
+        self.assertTrue(default_status_path(1).endswith("uart1.monitor.json"))
+
+    def test_monitor_requires_baud(self):
+        code, res = self._run(["uart", "monitor", "--port", "0"])
+        self.assertEqual(code, 2)
+        self.assertFalse(res["ok"])
+        self.assertEqual(res["error"]["code"], "EINVAL")
+
+    def test_monitor_status_idle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.getcwd()
+            try:
+                os.chdir(tmp)
+                code, res = self._run(["uart", "monitor-status", "--port", "0"])
+            finally:
+                os.chdir(old)
+        self.assertEqual(code, 0)
+        self.assertTrue(res["ok"])
+        self.assertFalse(res["data"]["running"])
+        self.assertFalse(res["data"]["stale"])
+
+    def test_monitor_clear_when_idle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.getcwd()
+            try:
+                os.chdir(tmp)
+                code, res = self._run(["uart", "monitor-clear", "--port", "0"])
+            finally:
+                os.chdir(old)
+        self.assertEqual(code, 2)
+        self.assertEqual(res["error"]["code"], "ENOENT")
+
+    def test_uart_read_rejected_while_monitor_status_stale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.getcwd()
+            try:
+                os.chdir(tmp)
+                status = {
+                    "port": 0,
+                    "pid": os.getpid(),
+                    "log_path": os.path.join(tmp, "uart0.log"),
+                    "control_host": "127.0.0.1",
+                    "control_port": 1,
+                }
+                with open("uart0.monitor.json", "w", encoding="utf-8") as fh:
+                    json.dump(status, fh)
+                code, res = self._run(["uart", "read", "--port", "0", "--baud", "115200"])
+            finally:
+                os.chdir(old)
+        self.assertEqual(code, 2)
+        self.assertEqual(res["error"]["code"], "EBUSY")
+        self.assertIn("stale", res["error"]["message"])
+
+    def test_dead_pid_is_stale(self):
+        from hwnerve.uart_monitor import inspect_monitor
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.getcwd()
+            try:
+                os.chdir(tmp)
+                status = {"port": 0, "pid": 999999, "control_port": 1}
+                with open("uart0.monitor.json", "w", encoding="utf-8") as fh:
+                    json.dump(status, fh)
+                info = inspect_monitor(0)
+            finally:
+                os.chdir(old)
+        self.assertFalse(info["running"])
+        self.assertTrue(info["stale"])
+
+    def test_corrupt_status_is_stale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = os.getcwd()
+            try:
+                os.chdir(tmp)
+                with open("uart0.monitor.json", "w", encoding="utf-8") as fh:
+                    fh.write("{not-json")
+                code, res = self._run(["uart", "monitor-status", "--port", "0"])
+            finally:
+                os.chdir(old)
+        self.assertEqual(code, 0)
+        self.assertTrue(res["data"]["stale"])
+        self.assertFalse(res["data"]["running"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
