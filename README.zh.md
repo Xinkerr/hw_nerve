@@ -1,5 +1,10 @@
 # HW Nerve
 
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Board: Pico 2 (RP2350)](https://img.shields.io/badge/%E5%BC%80%E5%8F%91%E6%9D%BF-Pico%202%20(RP2350)-red.svg)](pico2/)
+[![Skills: Claude Code · Cursor · Codex](https://img.shields.io/badge/skills-Claude%20Code%20%C2%B7%20Cursor%20%C2%B7%20Codex-7c3aed.svg)](skills/hw-nerve-pico2/)
+
 [English](README.md) | 中文
 
 面向 AI 辅助调试的**硬件神经末梢**：Pico 2（RP2350A）USB 探针 + 主机侧 Python CLI + Agent Skill。  
@@ -35,7 +40,7 @@ Skill 名：`hw-nerve-pico2`（本仓库为 Pico 2 板型；以后可并列 `hw-
 ### 通用方法：复制到当前客户端的 skills 目录
 
 ```bash
-git clone https://github.com/<GitHub用户名>/hw_nerve
+git clone https://github.com/Xinkerr/hw_nerve
 # 把 skills/hw-nerve-pico2 复制或软链接到当前客户端的 Skill 目录
 ```
 
@@ -45,7 +50,7 @@ git clone https://github.com/<GitHub用户名>/hw_nerve
 | Cursor | `~/.cursor/skills/hw-nerve-pico2`（Windows：`%USERPROFILE%\.cursor\skills\hw-nerve-pico2`） |
 | Codex | `~/.codex/skills/hw-nerve-pico2`（Windows：`%USERPROFILE%\.codex\skills\hw-nerve-pico2`） |
 
-也可以直接对当前 AI 说：“把 `github.com/<用户名>/hw_nerve` 的 `skills/hw-nerve-pico2` 安装到我的 skills 目录。”  
+也可以直接对当前 AI 说：“把 `github.com/Xinkerr/hw_nerve` 的 `skills/hw-nerve-pico2` 安装到我的 skills 目录。”  
 装好后新开会话生效。之后提到“抓波形 / 解码 UART / 模拟按键 / HW Nerve”即可触发该 Skill。
 
 调用 CLI 时，Agent 必须把 `<skill_dir>` 换成**当前这份 `SKILL.md` 所在目录的绝对路径**，例如：
@@ -63,7 +68,7 @@ python "<skill_dir>/scripts/hw_nerve_cli.py" scan
 从市场安装：
 
 ```text
-/plugin marketplace add <GitHub用户名>/hw_nerve
+/plugin marketplace add Xinkerr/hw_nerve
 /plugin install hw-nerve@hw-nerve
 ```
 
@@ -77,7 +82,7 @@ python "<skill_dir>/scripts/hw_nerve_cli.py" scan
 直接从仓库安装（Claude Code v2.1.337+）：
 
 ```text
-/plugin install <GitHub用户名>/hw_nerve
+/plugin install Xinkerr/hw_nerve
 ```
 
 也可以按上面的通用方法，复制到 `~/.claude/skills/hw-nerve-pico2`。
@@ -89,7 +94,7 @@ python "<skill_dir>/scripts/hw_nerve_cli.py" scan
 Linux / macOS：
 
 ```bash
-git clone https://github.com/<GitHub用户名>/hw_nerve
+git clone https://github.com/Xinkerr/hw_nerve
 mkdir -p ~/.cursor/skills
 cp -a hw_nerve/skills/hw-nerve-pico2 ~/.cursor/skills/hw-nerve-pico2
 ```
@@ -97,7 +102,7 @@ cp -a hw_nerve/skills/hw-nerve-pico2 ~/.cursor/skills/hw-nerve-pico2
 Windows PowerShell：
 
 ```powershell
-git clone https://github.com/<GitHub用户名>/hw_nerve
+git clone https://github.com/Xinkerr/hw_nerve
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.cursor\skills" | Out-Null
 Copy-Item -Recurse -Force hw_nerve\skills\hw-nerve-pico2 "$env:USERPROFILE\.cursor\skills\hw-nerve-pico2"
 ```
@@ -105,7 +110,7 @@ Copy-Item -Recurse -Force hw_nerve\skills\hw-nerve-pico2 "$env:USERPROFILE\.curs
 也可以把该仓库加为 Cursor 插件市场。`marketplace add` 只登记市场源，装好后仍建议确认 Skill 已出现在 Cursor 的 skills 列表中；如果没有出现，改用上面的复制方法。
 
 ```bash
-cursor-agent plugin marketplace add https://github.com/<GitHub用户名>/hw_nerve.git
+cursor-agent plugin marketplace add https://github.com/Xinkerr/hw_nerve.git
 ```
 
 例如：
@@ -121,7 +126,7 @@ cursor-agent plugin marketplace add https://github.com/Xinkerr/hw_nerve.git
 Linux / macOS：
 
 ```bash
-git clone https://github.com/<GitHub用户名>/hw_nerve
+git clone https://github.com/Xinkerr/hw_nerve
 mkdir -p ~/.codex/skills
 cp -a hw_nerve/skills/hw-nerve-pico2 ~/.codex/skills/hw-nerve-pico2
 ```
@@ -129,7 +134,7 @@ cp -a hw_nerve/skills/hw-nerve-pico2 ~/.codex/skills/hw-nerve-pico2
 Windows PowerShell：
 
 ```powershell
-git clone https://github.com/<GitHub用户名>/hw_nerve
+git clone https://github.com/Xinkerr/hw_nerve
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.codex\skills" | Out-Null
 Copy-Item -Recurse -Force hw_nerve\skills\hw-nerve-pico2 "$env:USERPROFILE\.codex\skills\hw-nerve-pico2"
 ```
@@ -137,7 +142,7 @@ Copy-Item -Recurse -Force hw_nerve\skills\hw-nerve-pico2 "$env:USERPROFILE\.code
 若当前 Codex 环境带有官方 skill-installer，也可以调用 Codex 自带脚本，不要在 `hw_nerve` 仓库根目录执行下面这条：
 
 ```bash
-python ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py --repo <GitHub用户名>/hw_nerve --path skills/hw-nerve-pico2
+python ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py --repo Xinkerr/hw_nerve --path skills/hw-nerve-pico2
 ```
 
 装好后重启 Codex 会话。
