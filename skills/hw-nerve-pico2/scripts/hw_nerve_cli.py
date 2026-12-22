@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Entry point for the HW Nerve skill CLI.
 
 Usage:

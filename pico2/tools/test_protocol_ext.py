@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Extended on-device protocol tests for HW Nerve.
 
 Covers pin modes / validation, UART boundaries, PIO output multi-pin and

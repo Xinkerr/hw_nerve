@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Command line interface for the HW Nerve skill.
 
 Every command prints one JSON document to stdout:

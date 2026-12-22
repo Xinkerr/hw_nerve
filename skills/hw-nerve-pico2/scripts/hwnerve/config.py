@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Hardware profile / defaults (JSON overlay, generic across probe variants).
 
 Defaults match the stock Pico 2 HW Nerve pin map. Override per board or wiring

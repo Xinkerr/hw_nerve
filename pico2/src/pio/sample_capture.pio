@@ -1,3 +1,5 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright (C) 2026 Xinkerr
 ; HW Nerve PIO input (fixed-rate sampling)
 ;
 ; The `in pins, 1` instruction count is patched at runtime to `width`

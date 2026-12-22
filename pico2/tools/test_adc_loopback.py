@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """ADC loopback test using digital outputs as known voltage levels.
 
 Wiring:

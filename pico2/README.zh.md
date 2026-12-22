@@ -88,3 +88,7 @@ tools/        主机侧 Python 客户端、烧录脚本、测试
 docs/         协议规范与架构文档
 ../skills/hw-nerve-pico2/  AI 接入 Skill 与内置 CLI（离线测试：python skills/hw-nerve-pico2/tests/test_cli.py）
 ```
+
+## 开源协议
+
+Copyright (C) 2026 Xinkerr。采用 GPL-3.0-or-later。全文见 [../LICENSE](../LICENSE)。

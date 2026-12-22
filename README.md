@@ -23,7 +23,8 @@ It **reads** the DUT like a sensory nerve (levels / timing / voltage) and **writ
 │       ├── references/      # CLI reference, protocol cheat sheet, extension guide (plus *.en.md)
 │       ├── templates/       # plan.yaml / plan.en.yaml / profile.json examples
 │       └── tests/           # Offline unit tests
-└── pico2/                   # Firmware sources, host tools, protocol/architecture docs
+├── pico2/                   # Firmware sources, host tools, protocol/architecture docs
+└── LICENSE                  # GNU GPL v3
 ```
 
 ## Install the Skill
@@ -170,3 +171,9 @@ python skills/hw-nerve-pico2/tests/test_cli.py   # Offline Skill CLI unit tests 
 ```
 
 Firmware build, flash, and hardware loopback tests are in [pico2/README.md](pico2/README.md).
+
+## License
+
+Copyright (C) 2026 Xinkerr
+
+This project is licensed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).

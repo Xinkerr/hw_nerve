@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Xinkerr
+ */
 #ifndef HN_ENGINE_PATTERN_GEN_H_
 #define HN_ENGINE_PATTERN_GEN_H_
 

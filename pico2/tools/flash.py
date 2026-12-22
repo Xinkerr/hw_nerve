@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Build (optional) and flash hw_nerve over USB.
 
 If the device is running HW Nerve firmware, sends the BOOTSEL command (0x05) to

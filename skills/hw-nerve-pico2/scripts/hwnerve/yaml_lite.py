@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Minimal YAML subset parser for plan.yaml (no third-party dependency).
 
 Supported: block mappings/sequences, flow lists/dicts, quoted/unquoted scalars

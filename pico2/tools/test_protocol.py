@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """On-device protocol smoke test for HW Nerve (run after flashing firmware).
 
 Usage: python tools/test_protocol.py

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Capture container, sample extraction, .nrv persistence and CSV/VCD export."""
 from __future__ import annotations
 

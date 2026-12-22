@@ -88,3 +88,7 @@ tools/        host-side Python client, flash script, tests
 docs/         protocol spec and architecture docs
 ../skills/hw-nerve-pico2/  AI Skill and built-in CLI (offline tests: python skills/hw-nerve-pico2/tests/test_cli.py)
 ```
+
+## License
+
+Copyright (C) 2026 Xinkerr. Licensed under GPL-3.0-or-later. See [../LICENSE](../LICENSE).

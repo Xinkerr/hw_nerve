@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Generic waveform-level analysis: levels, edges, pulse widths, glitches.
 
 Feeds AI with concrete timing/level evidence (sample and microsecond positions)

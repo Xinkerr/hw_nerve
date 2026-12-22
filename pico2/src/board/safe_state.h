@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Xinkerr
+ */
 #ifndef HN_SAFE_STATE_H_
 #define HN_SAFE_STATE_H_
 

@@ -1,3 +1,6 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Xinkerr
+ */
 #ifndef _TUSB_CONFIG_H_
 #define _TUSB_CONFIG_H_
 

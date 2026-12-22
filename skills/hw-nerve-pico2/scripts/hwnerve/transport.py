@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Cross-platform USB transports for HW Nerve.
 
 Backends (same FrameClient API):

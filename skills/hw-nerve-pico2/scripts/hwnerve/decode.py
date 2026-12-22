@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Host-side native protocol decoders for captured logic waveforms.
 
 No external decoding libraries (ADR-8). All decoders take uniform-rate 0/1 bit

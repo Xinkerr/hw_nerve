@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Physical closed-loop tests for HW Nerve (requires jumper wires).
 
 Pin allocation follows docs/architecture.md (ADC GP26-28, UART GP18-21 priority).

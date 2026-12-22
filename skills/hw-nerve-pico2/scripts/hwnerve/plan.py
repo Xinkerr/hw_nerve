@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Declarative test plan runner (plan.yaml -> capture -> decode -> checks)."""
 from __future__ import annotations
 

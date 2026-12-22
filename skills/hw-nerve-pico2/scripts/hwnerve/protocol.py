@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """HW Nerve wire protocol constants, frame codec and small parsers.
 
 Matches pico2/docs/spec.md (protocol 0x11 / v1.1).

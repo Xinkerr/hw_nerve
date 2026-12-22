@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Minimal Windows WinUSB host client for HW Nerve protocol testing.
 
 Uses WinUSB via ctypes (no third-party drivers/libraries beyond Windows).

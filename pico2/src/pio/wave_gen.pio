@@ -1,3 +1,5 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; Copyright (C) 2026 Xinkerr
 ; HW Nerve PIO output (duration/level record player)
 ;
 ; Each record is three 32-bit words pulled from the TX FIFO (fed by DMA):

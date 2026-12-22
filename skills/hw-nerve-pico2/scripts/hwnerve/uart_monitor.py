@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Background UART CDC monitor: continuous read, log file, and local control."""
 from __future__ import annotations
 

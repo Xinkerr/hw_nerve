@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Wiring planner: DUT <-> Pico 2 pin assignment and step-by-step hookup guide.
 
 Used by the `wire` CLI command. The AI presents the returned steps to the user

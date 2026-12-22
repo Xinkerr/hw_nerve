@@ -23,7 +23,8 @@
 │       ├── references/      # CLI 参考、协议速查、扩展指南（另有 *.en.md）
 │       ├── templates/       # plan.yaml / plan.en.yaml / profile.json 示例
 │       └── tests/           # 离线单元测试
-└── pico2/                   # 固件源码、主机工具、协议/架构文档
+├── pico2/                   # 固件源码、主机工具、协议/架构文档
+└── LICENSE                  # GNU GPL v3
 ```
 
 ## 安装 Skill
@@ -170,3 +171,9 @@ python skills/hw-nerve-pico2/tests/test_cli.py   # Skill CLI 离线单元测试�
 ```
 
 固件构建、烧录与硬件回环测试见 [pico2/README.zh.md](pico2/README.zh.md)。
+
+## 开源协议
+
+Copyright (C) 2026 Xinkerr
+
+本项目采用 GNU General Public License v3.0 或更高版本。全文见 [LICENSE](LICENSE)。

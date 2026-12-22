@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """High-level HW Nerve device operations built on the raw frame client."""
 from __future__ import annotations
 

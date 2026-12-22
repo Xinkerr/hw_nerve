@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Xinkerr
+
 """Offline unit tests for the HW Nerve skill CLI (no hardware required)."""
 import contextlib
 import io
